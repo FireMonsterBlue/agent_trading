@@ -5,10 +5,11 @@ Polymarket 예측 시장에서 LLM Agent를 활용하여 자동 거래하는 트
 ## 주요 기능
 
 - **6개의 전문 LLM Agent**: Research, Probability, Sentiment, Risk, Execution, Arbiter
-- **데모 거래 모드**: 실제 자금 없이 모의 거래 가능
+- **데모 거래 모드**: 실제 자금 없이 모의 거래 가능 (SQLite 영속 저장)
 - **실시간 대시보드**: 포트폴리오, 포지션, 거래 내역 모니터링
 - **리스크 관리**: Kelly Criterion, 손실 제한, 드로우다운 관리
 - **15분 간격 자동 실행**: 비용 효율적인 실행 주기
+- **WebSocket 실시간 업데이트**: 대시보드에서 거래 상태 실시간 확인
 
 ## 아키텍처
 
@@ -197,6 +198,22 @@ CATEGORY_MAPPING = {
   ```typescript
   const lastRunStr = status.last_run.endsWith('Z') ? status.last_run : status.last_run + 'Z';
   ```
+
+### 대시보드 기능
+
+**Live 탭**:
+- 실시간 Equity 차트 (1D/1W/1M/ALL 필터)
+- AI 에이전트 의사결정 로그
+- 오픈 포지션 테이블 (Event → Market 계층 구조)
+
+**History 탭**:
+- P&L 요약 카드 (Daily, Realized, Unrealized, Total)
+- Daily Summary: 날짜별 실현손익 표시 (FIFO 방식 계산)
+- Recent Trades: 개별 거래 목록
+
+### API 최적화
+
+`/api/trades` 엔드포인트는 병렬 처리(`asyncio.gather`)로 market 정보를 가져와 응답 속도를 개선했습니다.
 
 ## 라이선스
 
